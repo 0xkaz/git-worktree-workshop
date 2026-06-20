@@ -1,21 +1,21 @@
 #!/bin/bash
-# Git Worktree を作成して Cursor で開くスクリプト
+# Create a Git worktree and open it in Cursor.
 
 set -e
 
-# 使用方法を表示
+# Print usage and exit.
 usage() {
-    echo "使用方法: $0 <branch-name> [branch-type]"
-    echo "  branch-name: 作成するブランチ名"
-    echo "  branch-type: feature, bugfix, hotfix のいずれか (デフォルト: feature)"
+    echo "Usage: $0 <branch-name> [branch-type]"
+    echo "  branch-name: name of the branch to create"
+    echo "  branch-type: one of feature, bugfix, hotfix (default: feature)"
     echo ""
-    echo "例:"
+    echo "Examples:"
     echo "  $0 user-authentication feature"
     echo "  $0 fix-login-error bugfix"
     exit 1
 }
 
-# 引数チェック
+# Validate arguments.
 if [ $# -lt 1 ]; then
     usage
 fi
@@ -23,7 +23,7 @@ fi
 BRANCH_NAME=$1
 BRANCH_TYPE=${2:-feature}
 
-# ブランチタイプに応じたプレフィックスを設定
+# Configure settings based on the branch type.
 case $BRANCH_TYPE in
     feature)
         BRANCH_PREFIX="feature/"
@@ -44,7 +44,7 @@ case $BRANCH_TYPE in
         WINDOW_TITLE="🔥 Hotfix"
         ;;
     *)
-        echo "エラー: 不明なブランチタイプ '$BRANCH_TYPE'"
+        echo "Error: unknown branch type '$BRANCH_TYPE'"
         usage
         ;;
 esac
@@ -52,23 +52,23 @@ esac
 FULL_BRANCH_NAME="${BRANCH_PREFIX}${BRANCH_NAME}"
 WORKTREE_PATH="worktrees/$BRANCH_NAME"
 
-echo "🌳 Worktree を作成中..."
-echo "  ブランチ: $FULL_BRANCH_NAME"
-echo "  パス: $WORKTREE_PATH"
+echo "🌳 Creating worktree..."
+echo "  Branch: $FULL_BRANCH_NAME"
+echo "  Path:   $WORKTREE_PATH"
 
-# Worktree を作成
+# Create the worktree.
 if git worktree add "$WORKTREE_PATH" -b "$FULL_BRANCH_NAME" 2>/dev/null; then
-    echo "✅ Worktree を作成しました"
+    echo "✅ Worktree created"
 else
-    # 既存のブランチの場合
-    echo "⚠️  ブランチが既に存在します。既存のブランチを使用します..."
+    # The branch already exists; reuse it.
+    echo "⚠️  Branch already exists. Reusing the existing branch..."
     git worktree add "$WORKTREE_PATH" "$FULL_BRANCH_NAME"
 fi
 
-# .vscode ディレクトリを作成
+# Create the .vscode directory.
 mkdir -p "$WORKTREE_PATH/.vscode"
 
-# VSCode 設定を作成
+# Write VSCode/Cursor settings.
 cat > "$WORKTREE_PATH/.vscode/settings.json" << EOF
 {
   "window.title": "$WINDOW_TITLE $BRANCH_NAME - \${activeEditorShort}",
@@ -80,106 +80,106 @@ cat > "$WORKTREE_PATH/.vscode/settings.json" << EOF
 }
 EOF
 
-# .cursorrules ファイルを作成
+# Write the .cursorrules file.
 case $BRANCH_TYPE in
     feature)
         cat > "$WORKTREE_PATH/.cursorrules" << EOF
-このプロジェクトは新機能「$BRANCH_NAME」の開発ブランチです。
+This project is the development branch for the new feature "$BRANCH_NAME".
 
-重要な指針：
-- 新しい機能の実装に集中する
-- 既存の機能との互換性を保つ
-- コードの可読性と保守性を重視する
-- 適切なテストを追加する
-- パフォーマンスへの影響を考慮する
+Key guidelines:
+- Focus on implementing the new feature
+- Maintain compatibility with existing functionality
+- Prioritize readability and maintainability
+- Add appropriate tests
+- Consider the impact on performance
 EOF
         ;;
     bugfix)
         cat > "$WORKTREE_PATH/.cursorrules" << EOF
-このプロジェクトはバグ修正ブランチ「$BRANCH_NAME」です。
+This project is the bugfix branch "$BRANCH_NAME".
 
-重要な指針：
-- 問題の根本原因を特定して修正する
-- 最小限の変更で問題を解決する
-- 回帰テストを必ず追加する
-- 既存の動作を変更しない
-- 修正の影響範囲を明確にする
+Key guidelines:
+- Identify and fix the root cause of the problem
+- Solve the problem with minimal changes
+- Always add regression tests
+- Do not change existing behavior
+- Clarify the scope of impact of the fix
 EOF
         ;;
     hotfix)
         cat > "$WORKTREE_PATH/.cursorrules" << EOF
-このプロジェクトは緊急修正ブランチ「$BRANCH_NAME」です。
+This project is the emergency hotfix branch "$BRANCH_NAME".
 
-重要な指針：
-- 即座にデプロイ可能な修正を行う
-- リスクを最小限に抑える
-- 十分なテストを行う
-- ロールバック計画を準備する
-- 修正内容を詳細に文書化する
+Key guidelines:
+- Make a fix that can be deployed immediately
+- Keep risk to a minimum
+- Test thoroughly
+- Prepare a rollback plan
+- Document the fix in detail
 EOF
         ;;
 esac
 
-# Git commit message template を作成
+# Write a Git commit message template.
 case $BRANCH_TYPE in
     feature)
         cat > "$WORKTREE_PATH/.gitmessage" << EOF
-feat: 
+feat:
 
-# 新機能の説明をここに記載
-# - 何を追加したか
-# - なぜ必要か
-# - どのように動作するか
+# Describe the new feature here
+# - What was added
+# - Why it is needed
+# - How it works
 EOF
         ;;
     bugfix)
         cat > "$WORKTREE_PATH/.gitmessage" << EOF
-fix: 
+fix:
 
-# 修正内容の説明をここに記載
-# - 何が問題だったか
-# - どのように修正したか
-# - 影響範囲
+# Describe the fix here
+# - What was wrong
+# - How it was fixed
+# - Scope of impact
 
 Fixes #
 EOF
         ;;
     hotfix)
         cat > "$WORKTREE_PATH/.gitmessage" << EOF
-hotfix: 
+hotfix:
 
-# 緊急修正の説明をここに記載
-# - 問題の深刻度
-# - 修正内容
-# - テスト結果
+# Describe the emergency fix here
+# - Severity of the problem
+# - What was fixed
+# - Test results
 
 Critical: Yes/No
 EOF
         ;;
 esac
 
-# git config でメッセージテンプレートを設定
+# Configure the commit message template for this worktree.
 cd "$WORKTREE_PATH"
 git config commit.template .gitmessage
 
-echo "📁 以下のファイルを作成しました:"
+echo "📁 Created the following files:"
 echo "  - .vscode/settings.json"
 echo "  - .cursorrules"
 echo "  - .gitmessage"
 
-# Cursor で開く
+# Open in Cursor.
 if command -v cursor &> /dev/null; then
-    echo "🚀 Cursor でプロジェクトを開いています..."
+    echo "🚀 Opening the project in Cursor..."
     cursor .
 else
-    echo "⚠️  Cursor コマンドが見つかりません"
-    echo "手動で以下のディレクトリを開いてください:"
+    echo "⚠️  The 'cursor' command was not found"
+    echo "Open the following directory manually:"
     echo "  $(pwd)"
 fi
 
 echo ""
-echo "✨ セットアップ完了！"
-echo "次のステップ:"
+echo "✨ Setup complete!"
+echo "Next steps:"
 echo "  1. cd $WORKTREE_PATH"
-echo "  2. 依存関係をインストール (npm install など)"
-echo "  3. 開発を開始"
+echo "  2. Install dependencies (e.g. npm install)"
+echo "  3. Start developing"

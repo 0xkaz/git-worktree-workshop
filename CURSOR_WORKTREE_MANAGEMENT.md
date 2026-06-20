@@ -1,24 +1,26 @@
-# Cursor エディタで Git Worktree を効率的に管理する方法
+English | [日本語](./CURSOR_WORKTREE_MANAGEMENT.ja.md)
 
-## 概要
+# How to Manage Git Worktrees Efficiently in the Cursor Editor
 
-Cursor エディタは AI 機能を搭載した VSCode ベースのエディタです。Git worktree と組み合わせることで、複数のブランチでの並行開発をより効率的に行うことができます。
+## Overview
 
-## Cursor での Worktree 管理の基本
+Cursor is a VSCode-based editor with built-in AI features. Combining it with Git worktrees lets you work on multiple branches in parallel far more efficiently.
 
-### 1. マルチウィンドウでの作業
+## Worktree Management Basics in Cursor
 
-Cursor では各 worktree を別々のウィンドウで開くことで、視覚的に分離された開発環境を構築できます。
+### 1. Working with Multiple Windows
+
+In Cursor, opening each worktree in its own window gives you a visually separated development environment.
 
 ```bash
-# 各 worktree を Cursor で開く
+# Open each worktree in Cursor
 cursor worktrees/feature-a
 cursor worktrees/bugfix-123
 ```
 
-### 2. ワークスペース設定
+### 2. Workspace Settings
 
-各 worktree に独自の `.vscode/settings.json` を配置することで、ブランチごとに異なる設定を適用できます。
+By placing a dedicated `.vscode/settings.json` in each worktree, you can apply different settings per branch.
 
 ```json
 // worktrees/feature-a/.vscode/settings.json
@@ -44,29 +46,29 @@ cursor worktrees/bugfix-123
 }
 ```
 
-## 推奨する拡張機能
+## Recommended Extensions
 
 ### 1. Git Graph
-worktree 間の関係を視覚的に確認できます。
+Lets you visually inspect the relationships between worktrees.
 
-**インストール:**
+**Install:**
 ```bash
 cursor --install-extension mhutchie.git-graph
 ```
 
-**使い方:**
-- サイドバーの Git Graph アイコンをクリック
-- 各 worktree のブランチが視覚的に表示される
+**Usage:**
+- Click the Git Graph icon in the sidebar
+- The branch for each worktree is displayed visually
 
 ### 2. GitLens
-各 worktree での変更履歴を詳細に追跡できます。
+Lets you track the change history of each worktree in detail.
 
-**インストール:**
+**Install:**
 ```bash
 cursor --install-extension eamodio.gitlens
 ```
 
-**Worktree 向け設定:**
+**Settings for worktrees:**
 ```json
 {
   "gitlens.views.repositories.showWorktrees": true,
@@ -75,14 +77,14 @@ cursor --install-extension eamodio.gitlens
 ```
 
 ### 3. Project Manager
-複数の worktree を簡単に切り替えられます。
+Lets you switch between multiple worktrees with ease.
 
-**インストール:**
+**Install:**
 ```bash
 cursor --install-extension alefragnani.project-manager
 ```
 
-**プロジェクト設定:**
+**Project settings:**
 ```json
 // ~/Library/Application Support/Code/User/projects.json
 [
@@ -107,54 +109,54 @@ cursor --install-extension alefragnani.project-manager
 ]
 ```
 
-## Cursor AI 機能との連携
+## Integration with Cursor AI Features
 
-### 1. コンテキストの分離
+### 1. Isolating Context
 
-各 worktree で Cursor AI に異なるコンテキストを提供：
+Provide Cursor AI with a different context in each worktree:
 
 ```markdown
 <!-- worktrees/feature-a/.cursorrules -->
-このプロジェクトは新機能 A の開発ブランチです。
-以下の点に注意してください：
-- 新しい API エンドポイントの追加
-- 既存コードとの互換性維持
-- パフォーマンスの最適化
+This project is the development branch for new feature A.
+Keep the following points in mind:
+- Adding new API endpoints
+- Maintaining compatibility with existing code
+- Optimizing performance
 ```
 
 ```markdown
 <!-- worktrees/bugfix-123/.cursorrules -->
-このプロジェクトはバグ修正ブランチです。
-以下の点に注意してください：
-- 最小限の変更で問題を解決
-- 回帰テストの追加
-- 既存の動作を変更しない
+This project is a bug-fix branch.
+Keep the following points in mind:
+- Solve the problem with minimal changes
+- Add regression tests
+- Do not change existing behavior
 ```
 
-### 2. AI による自動コミットメッセージ
+### 2. AI-Generated Commit Messages
 
-各 worktree で適切なコミットメッセージのテンプレートを設定：
+Set up an appropriate commit message template in each worktree:
 
 ```bash
 # worktrees/feature-a/.gitmessage
 feat: 
 
-# 新機能の説明をここに記載
+# Describe the new feature here
 ```
 
 ```bash
 # worktrees/bugfix-123/.gitmessage
 fix: 
 
-# 修正内容とバグの影響をここに記載
+# Describe the fix and the impact of the bug here
 Fixes #123
 ```
 
-## 効率的なワークフロー
+## An Efficient Workflow
 
-### 1. タスクランナーの設定
+### 1. Configuring a Task Runner
 
-各 worktree に `.vscode/tasks.json` を配置：
+Place a `.vscode/tasks.json` in each worktree:
 
 ```json
 {
@@ -182,9 +184,9 @@ Fixes #123
 }
 ```
 
-### 2. キーボードショートカット
+### 2. Keyboard Shortcuts
 
-`.vscode/keybindings.json` で worktree 操作を効率化：
+Streamline worktree operations with `.vscode/keybindings.json`:
 
 ```json
 [
@@ -201,9 +203,9 @@ Fixes #123
 ]
 ```
 
-### 3. ステータスバーのカスタマイズ
+### 3. Customizing the Status Bar
 
-現在の worktree を常に確認できるように設定：
+Configure it so you can always tell which worktree you are in:
 
 ```json
 {
@@ -211,51 +213,51 @@ Fixes #123
 }
 ```
 
-## トラブルシューティング
+## Troubleshooting
 
-### 1. Cursor が worktree を認識しない
+### 1. Cursor Does Not Recognize the Worktree
 
 ```bash
-# .git ファイルを確認
+# Check the .git file
 cat worktrees/feature-a/.git
 
-# 正しいパスが設定されているか確認
+# Verify that the correct path is set
 # gitdir: /path/to/main/.git/worktrees/feature-a
 ```
 
-### 2. 拡張機能が正しく動作しない
+### 2. An Extension Is Not Working Correctly
 
 ```bash
-# 各 worktree で拡張機能を再インストール
+# Reinstall the extension in each worktree
 cd worktrees/feature-a
 cursor --install-extension <extension-id>
 ```
 
-### 3. Git 操作でエラーが発生
+### 3. An Error Occurs During a Git Operation
 
 ```bash
-# worktree の整合性を確認
+# Check the integrity of the worktree
 git worktree repair
 ```
 
-## ベストプラクティス
+## Best Practices
 
-### 1. ワークスペースの整理
+### 1. Organizing Your Workspace
 
 ```
 project/
-├── .vscode/               # 共通設定
-│   └── extensions.json    # 推奨拡張機能リスト
-├── main/                  # メインブランチ
+├── .vscode/               # Shared settings
+│   └── extensions.json    # List of recommended extensions
+├── main/                  # Main branch
 └── worktrees/
-    ├── .cursor-workspace  # Cursor ワークスペース設定
+    ├── .cursor-workspace  # Cursor workspace settings
     ├── feature-a/
-    │   └── .vscode/       # Feature A 専用設定
+    │   └── .vscode/       # Settings specific to Feature A
     └── bugfix-123/
-        └── .vscode/       # Bugfix 123 専用設定
+        └── .vscode/       # Settings specific to Bugfix 123
 ```
 
-### 2. 自動化スクリプト
+### 2. Automation Script
 
 ```bash
 #!/bin/bash
@@ -264,20 +266,20 @@ project/
 BRANCH_NAME=$1
 WORKTREE_PATH="worktrees/$BRANCH_NAME"
 
-# Worktree を作成
+# Create the worktree
 git worktree add $WORKTREE_PATH -b $BRANCH_NAME
 
-# VSCode 設定をコピー
+# Copy the VSCode settings
 cp -r .vscode $WORKTREE_PATH/
 
-# Cursor で開く
+# Open in Cursor
 cursor $WORKTREE_PATH
 ```
 
-### 3. 定期的なメンテナンス
+### 3. Regular Maintenance
 
 ```bash
-# 使用していない worktree をリストアップ
+# List worktrees that are not in use
 for wt in $(git worktree list --porcelain | grep "worktree" | cut -d' ' -f2); do
   if [ ! -d "$wt/.vscode" ]; then
     echo "Unused worktree: $wt"
@@ -285,13 +287,13 @@ for wt in $(git worktree list --porcelain | grep "worktree" | cut -d' ' -f2); do
 done
 ```
 
-## まとめ
+## Summary
 
-Cursor エディタと Git worktree を組み合わせることで：
+By combining the Cursor editor with Git worktrees, you get:
 
-- 🎯 **視覚的な分離**: 各ブランチを色分けして識別
-- 🚀 **効率的な切り替え**: Project Manager で瞬時に移動
-- 🤖 **AI の活用**: ブランチごとに最適化されたコンテキスト
-- 📊 **統合的な管理**: Git Graph で全体像を把握
+- 🎯 **Visual separation**: Identify each branch by color
+- 🚀 **Efficient switching**: Jump between them instantly with Project Manager
+- 🤖 **AI leverage**: A context optimized for each branch
+- 📊 **Unified management**: Grasp the big picture with Git Graph
 
-これらの機能を活用することで、複雑なプロジェクトでも効率的に開発を進めることができます。
+By taking advantage of these features, you can develop efficiently even on complex projects.
