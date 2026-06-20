@@ -1,179 +1,181 @@
-# Git Worktree とは何か？
+English | [日本語](./WHAT_IS_GIT_WORKTREE.ja.md)
 
-## 概要
+# What Is Git Worktree?
 
-Git worktree は、一つの Git リポジトリから複数の作業ディレクトリ（ワーキングツリー）を作成できる機能です。これにより、複数のブランチを同時に異なるディレクトリでチェックアウトし、並行して作業することが可能になります。
+## Overview
 
-## なぜ Git Worktree が必要なのか？
+Git worktree is a feature that lets you create multiple working directories (working trees) from a single Git repository. With it, you can check out several branches at once in different directories and work on them in parallel.
 
-### 従来の問題点
+## Why Do You Need Git Worktree?
 
-通常の Git では、一度に一つのブランチしかチェックアウトできません。以下のような状況で不便が生じます：
+### The Traditional Problem
 
-1. **緊急のバグ修正が必要な時**
-   - 新機能開発中に緊急バグが発生
-   - 作業中の変更を stash または commit する必要がある
-   - ブランチを切り替えて修正後、元の作業に戻る手間
+With ordinary Git, you can only check out one branch at a time. This becomes inconvenient in situations like the following:
 
-2. **複数の機能を並行開発したい時**
-   - ブランチAの作業中にブランチBの確認が必要
-   - 頻繁なブランチ切り替えによる時間のロス
+1. **When an urgent bug fix is needed**
+   - A critical bug surfaces while you are developing a new feature
+   - You have to stash or commit your in-progress changes
+   - You then switch branches, fix the bug, and have to switch back to your original work
 
-3. **異なるバージョンを同時に確認したい時**
-   - 本番環境と開発環境のコードを比較
-   - 複数のバージョンでのテスト実行
+2. **When you want to develop multiple features in parallel**
+   - You need to check branch B while working on branch A
+   - Frequent branch switching wastes time
 
-### Git Worktree による解決
+3. **When you want to inspect different versions simultaneously**
+   - Comparing production and development code
+   - Running tests against multiple versions
 
-Git worktree を使用すると：
-- **複数のブランチを同時に開く**: 各ブランチが独立したディレクトリに存在
-- **コンテキストスイッチが不要**: ディレクトリを移動するだけで作業を切り替え
-- **作業の中断なし**: stash や一時的な commit が不要
+### How Git Worktree Solves It
 
-## 基本的な仕組み
+With Git worktree, you can:
+- **Open multiple branches at once**: each branch lives in its own independent directory
+- **Avoid context switching**: switch between tasks simply by changing directories
+- **Work without interruption**: no need to stash or make temporary commits
+
+## How It Works
 
 ```
 repository/
-├── .git/                    # メインの Git ディレクトリ（共有）
-├── main-branch-files/       # メインワーキングツリー
+├── .git/                    # Main Git directory (shared)
+├── main-branch-files/       # Main working tree
 └── worktrees/
-    ├── feature-a/          # feature-a ブランチのワーキングツリー
-    └── bugfix-123/         # bugfix-123 ブランチのワーキングツリー
+    ├── feature-a/          # Working tree for the feature-a branch
+    └── bugfix-123/         # Working tree for the bugfix-123 branch
 ```
 
-### 重要なポイント
+### Key Points
 
-1. **Git 履歴は共有**: すべての worktree が同じ `.git` ディレクトリを参照
-2. **ファイルは独立**: 各 worktree は独自のファイルシステムを持つ
-3. **ブランチは排他的**: 同じブランチを複数の worktree でチェックアウトすることはできない
+1. **Git history is shared**: every worktree references the same `.git` directory
+2. **Files are independent**: each worktree has its own file system
+3. **Branches are exclusive**: you cannot check out the same branch in multiple worktrees
 
-## 基本的なコマンド
+## Basic Commands
 
-### Worktree の作成
+### Creating a Worktree
 
 ```bash
-# 新しいブランチと共に worktree を作成
+# Create a worktree along with a new branch
 git worktree add <path> -b <new-branch>
 
-# 既存のブランチで worktree を作成
+# Create a worktree from an existing branch
 git worktree add <path> <existing-branch>
 
-# 例
+# Examples
 git worktree add ../project-feature feature-branch
 git worktree add ./worktrees/bugfix bugfix-123
 ```
 
-### Worktree の管理
+### Managing Worktrees
 
 ```bash
-# すべての worktree を表示
+# List all worktrees
 git worktree list
 
-# 出力例:
+# Example output:
 # /Users/name/project              abc1234 [main]
 # /Users/name/project-feature      def5678 [feature-branch]
 # /Users/name/project/worktrees/bugfix  ghi9012 [bugfix-123]
 ```
 
-### Worktree の削除
+### Removing a Worktree
 
 ```bash
-# worktree を削除
+# Remove a worktree
 git worktree remove <path>
 
-# 使用されていない worktree の参照をクリーンアップ
+# Clean up references to worktrees that are no longer in use
 git worktree prune
 ```
 
-## 実践的な使用例
+## Practical Examples
 
-### 例1: 緊急バグ修正
+### Example 1: Urgent Bug Fix
 
 ```bash
-# 機能開発中...
+# In the middle of feature development...
 $ pwd
-/Users/name/my-project  # feature-xyz ブランチで作業中
+/Users/name/my-project  # Working on the feature-xyz branch
 
-# 緊急のバグが報告される
+# An urgent bug is reported
 $ git worktree add ../my-project-hotfix -b hotfix-001
 
-# バグ修正用のディレクトリに移動
+# Move to the bug-fix directory
 $ cd ../my-project-hotfix
 
-# バグを修正してコミット
+# Fix the bug and commit
 $ vim src/critical-file.js
 $ git add .
 $ git commit -m "Fix critical bug"
 $ git push origin hotfix-001
 
-# 元の作業に戻る（作業状態はそのまま保持）
+# Return to your original work (its state is preserved as-is)
 $ cd ../my-project
 ```
 
-### 例2: 複数バージョンの同時テスト
+### Example 2: Testing Multiple Versions Simultaneously
 
 ```bash
-# v1.0 と v2.0 を同時にテスト
+# Test v1.0 and v2.0 at the same time
 $ git worktree add ./test-v1 v1.0
 $ git worktree add ./test-v2 v2.0
 
-# 各バージョンでテストを実行
+# Run tests for each version
 $ cd test-v1 && npm test
 $ cd ../test-v2 && npm test
 ```
 
-## メリットとデメリット
+## Pros and Cons
 
-### メリット
-- ✅ 複数ブランチの同時作業が可能
-- ✅ コンテキストスイッチのオーバーヘッドを削減
-- ✅ stash や一時的な commit が不要
-- ✅ 異なるバージョンの比較が容易
-- ✅ CI/CD パイプラインでの並列ビルドに有用
+### Pros
+- ✅ Work on multiple branches at the same time
+- ✅ Reduces context-switching overhead
+- ✅ No need to stash or make temporary commits
+- ✅ Easy to compare different versions
+- ✅ Useful for parallel builds in CI/CD pipelines
 
-### デメリット
-- ❌ ディスク容量を追加で消費
-- ❌ 各 worktree で依存関係の再インストールが必要な場合がある
-- ❌ 同じブランチを複数の worktree で使用できない
-- ❌ worktree の管理を忘れると散らかりやすい
+### Cons
+- ❌ Consumes additional disk space
+- ❌ May require reinstalling dependencies in each worktree
+- ❌ The same branch cannot be used in multiple worktrees
+- ❌ Easy to clutter your setup if you forget to manage worktrees
 
-## ベストプラクティス
+## Best Practices
 
-1. **命名規則を統一する**
+1. **Use a consistent naming convention**
    ```bash
    git worktree add ./wt-feature-<name> feature/<name>
    git worktree add ./wt-bugfix-<id> bugfix/<id>
    ```
 
-2. **定期的にクリーンアップ**
+2. **Clean up regularly**
    ```bash
-   # 不要な worktree を確認
+   # Check for unneeded worktrees
    git worktree list
    
-   # 削除
+   # Remove them
    git worktree remove <path>
    ```
 
-3. **専用ディレクトリで管理**
+3. **Manage them in a dedicated directory**
    ```
    project/
-   ├── main/           # メインの作業ディレクトリ
-   └── worktrees/      # worktree 専用ディレクトリ
+   ├── main/           # Main working directory
+   └── worktrees/      # Directory dedicated to worktrees
        ├── feature-a/
        └── bugfix-123/
    ```
 
-4. **README で worktree を文書化**
-   - チームメンバーが現在の worktree 構成を把握できるように
-   - 各 worktree の目的を明記
+4. **Document worktrees in your README**
+   - So team members can grasp the current worktree layout
+   - Clearly state the purpose of each worktree
 
-## まとめ
+## Summary
 
-Git worktree は、モダンな開発ワークフローにおいて非常に有用な機能です。特に以下のような場面で威力を発揮します：
+Git worktree is an extremely useful feature in modern development workflows. It really shines in situations such as:
 
-- 🚀 アジャイル開発での迅速なコンテキストスイッチ
-- 🐛 緊急バグ修正への即座の対応
-- 🔄 継続的インテグレーションでの並列処理
-- 📊 複数バージョンの比較検証
+- 🚀 Fast context switching in agile development
+- 🐛 Immediate response to urgent bug fixes
+- 🔄 Parallel processing in continuous integration
+- 📊 Comparing and validating multiple versions
 
-適切に使用することで、開発効率を大幅に向上させることができます。
+Used appropriately, it can dramatically improve your development efficiency.

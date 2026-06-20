@@ -1,123 +1,125 @@
-# Worktree ディレクトリを gitignore すべきか？
+English | [日本語](./WORKTREE_GITIGNORE_GUIDE.ja.md)
 
-## 結論：はい、gitignore すべきです
+# Should You Gitignore the Worktree Directory?
 
-Git worktree ディレクトリは **必ず `.gitignore` に追加すべき**です。
+## Conclusion: Yes, You Should
 
-## 理由
+Git worktree directories **should always be added to `.gitignore`**.
 
-### 1. ローカル環境に依存する
+## Why
 
-worktree は各開発者が独自に作成・管理するもので：
-- 開発者ごとに異なるブランチ構成
-- 個人の作業スタイルに応じた配置
-- ローカルでの実験的な変更
+### 1. They Depend on the Local Environment
 
-### 2. Git の循環参照を防ぐ
+Worktrees are created and managed individually by each developer:
+- Different branch layouts for each developer
+- Placement tailored to individual working styles
+- Local, experimental changes
 
-worktree ディレクトリには `.git` ファイルが含まれており、これをコミットすると：
-- Git リポジトリ内に Git リポジトリが存在する状態になる
-- 予期しない動作やエラーの原因となる
-- リポジトリのサイズが不必要に大きくなる
+### 2. They Prevent Circular Git References
 
-### 3. セキュリティとプライバシー
+A worktree directory contains a `.git` file, and committing it would:
+- Create a state where a Git repository exists inside a Git repository
+- Cause unexpected behavior and errors
+- Unnecessarily increase the repository's size
 
-- ローカルの設定ファイル
-- 未コミットの実験的なコード
-- 個人的なメモやTODO
+### 3. Security and Privacy
 
-## 推奨される .gitignore 設定
+- Local configuration files
+- Uncommitted, experimental code
+- Personal notes and TODOs
+
+## Recommended .gitignore Configuration
 
 ```gitignore
-# Git Worktree ディレクトリ
+# Git Worktree directory
 /worktrees/
 ```
 
-### より包括的な設定
+### A More Comprehensive Configuration
 
-プロジェクトによっては、以下のような命名パターンも考慮：
+Depending on the project, consider naming patterns such as the following:
 
 ```gitignore
-# Git Worktree の一般的なパターン
+# Common Git Worktree patterns
 /worktrees/
 /wt-*/
 *-worktree/
 *.worktree/
 ```
 
-## 例外的なケース
+## Exceptional Cases
 
-### gitignore しない方が良い場合
+### When You Should Not Gitignore
 
-以下のような特殊なケースでは、worktree 関連ファイルをリポジトリに含める場合があります：
+In special cases such as the following, you may want to include worktree-related files in the repository:
 
-1. **worktree 設定スクリプト**
+1. **Worktree setup scripts**
    ```
-   scripts/create-worktree.sh    # ✅ コミットする
-   worktrees/feature-a/          # ❌ コミットしない
-   ```
-
-2. **worktree テンプレート**
-   ```
-   .worktree-template/           # ✅ コミットする
-   worktrees/                    # ❌ コミットしない
+   scripts/create-worktree.sh    # ✅ commit this
+   worktrees/feature-a/          # ❌ do not commit
    ```
 
-3. **ドキュメント**
+2. **Worktree templates**
    ```
-   docs/worktree-guide.md        # ✅ コミットする
-   WORKTREE_SETUP.md            # ✅ コミットする
+   .worktree-template/           # ✅ commit this
+   worktrees/                    # ❌ do not commit
    ```
 
-## ベストプラクティス
+3. **Documentation**
+   ```
+   docs/worktree-guide.md        # ✅ commit this
+   WORKTREE_SETUP.md             # ✅ commit this
+   ```
 
-### 1. チーム全体で統一
+## Best Practices
 
-`.gitignore` ファイルをリポジトリに含めることで：
-- チーム全体で同じルールを適用
-- 新しいメンバーも自動的に正しい設定を取得
-- 誤ってコミットするリスクを防ぐ
+### 1. Standardize Across the Team
 
-### 2. README で説明
+By including the `.gitignore` file in the repository, you can:
+- Apply the same rules across the entire team
+- Ensure new members automatically pick up the correct configuration
+- Prevent the risk of committing files by mistake
+
+### 2. Document It in the README
 
 ```markdown
-## 開発環境のセットアップ
+## Development Environment Setup
 
-このプロジェクトでは Git worktree を使用しています。
-`worktrees/` ディレクトリは `.gitignore` に含まれているため、
-自由に worktree を作成できます。
+This project uses Git worktree.
+The `worktrees/` directory is included in `.gitignore`,
+so you are free to create worktrees.
 
-例:
+Example:
 \`\`\`bash
 git worktree add worktrees/feature-x feature/x
 \`\`\`
 ```
 
-### 3. グローバル gitignore の活用
+### 3. Make Use of a Global gitignore
 
-個人的な設定は、グローバル gitignore に追加：
+Add personal settings to your global gitignore:
 
 ```bash
-# ~/.gitignore_global に追加
+# Add to ~/.gitignore_global
 my-worktrees/
 personal-wt-*/
 
-# Git に設定
+# Configure Git
 git config --global core.excludesfile ~/.gitignore_global
 ```
 
-## まとめ
+## Summary
 
-✅ **worktree ディレクトリは必ず gitignore する**
-- ローカル環境依存のファイルだから
-- Git の循環参照を防ぐため
-- チームメンバー間での競合を避けるため
+✅ **Always gitignore worktree directories**
+- Because they are files that depend on the local environment
+- To prevent circular Git references
+- To avoid conflicts between team members
 
-✅ **例外は明確に区別する**
-- スクリプトやテンプレートはコミット可能
-- ドキュメントは積極的に共有
+✅ **Clearly distinguish the exceptions**
+- Scripts and templates can be committed
+- Documentation should be actively shared
 
-✅ **チーム全体で認識を共有**
-- `.gitignore` をリポジトリに含める
-- README で使い方を説明
-- 命名規則を統一
+✅ **Share a common understanding across the team**
+- Include `.gitignore` in the repository
+- Explain usage in the README
+- Standardize naming conventions

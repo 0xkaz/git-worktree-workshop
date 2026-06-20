@@ -1,98 +1,100 @@
-# Claude Code 並行稼働実験ガイド
+English | [日本語](./EXPERIMENT_GUIDE.ja.md)
 
-このガイドでは、git worktree を使って Claude Code を並行稼働させる実験手順を説明します。
+# Claude Code Parallel Operation Experiment Guide
 
-## 実験 1: 基本的な並行稼働
+This guide walks through experiments for running Claude Code in parallel using git worktrees.
 
-### 手順
+## Experiment 1: Basic Parallel Operation
 
-1. **2つのターミナルウィンドウを開く**
+### Steps
 
-2. **ターミナル 1 で feature-a の開発**
+1. **Open two terminal windows**
+
+2. **Develop feature-a in Terminal 1**
    ```bash
    cd worktrees/feature-a
    claude
    ```
-   Claude Code に以下を指示：
-   - 新しい機能ファイル `feature_a.py` を作成
-   - 簡単な関数を実装
+   Instruct Claude Code to:
+   - Create a new feature file `feature_a.py`
+   - Implement a simple function
 
-3. **ターミナル 2 で bugfix-123 の修正**
+3. **Fix bugfix-123 in Terminal 2**
    ```bash
    cd worktrees/bugfix-123
    claude
    ```
-   Claude Code に以下を指示：
-   - バグ修正用のファイル `bugfix.py` を作成
-   - エラーハンドリングを実装
+   Instruct Claude Code to:
+   - Create a bug fix file `bugfix.py`
+   - Implement error handling
 
-### 期待される結果
+### Expected Results
 
-- 両方の Claude インスタンスが独立して動作
-- それぞれの worktree で異なるファイルを編集可能
-- お互いの作業に干渉しない
+- Both Claude instances run independently
+- You can edit different files in each worktree
+- The instances do not interfere with each other's work
 
-## 実験 2: 同じファイルの異なるバージョン
+## Experiment 2: Different Versions of the Same File
 
-### 手順
+### Steps
 
-1. **メインブランチで共通ファイルを作成**
+1. **Create a shared file on the main branch**
    ```bash
-   # ルートディレクトリで
+   # In the root directory
    echo "# Common Module\nversion = '1.0.0'" > common.py
    git add common.py
    git commit -m "Add common module"
    ```
 
-2. **各 worktree で異なる変更を加える**
-   - feature-a: バージョンを 2.0.0 に更新
-   - bugfix-123: バージョンを 1.0.1 に更新
+2. **Make different changes in each worktree**
+   - feature-a: Update the version to 2.0.0
+   - bugfix-123: Update the version to 1.0.1
 
-### 検証ポイント
+### Things to Verify
 
-- 各 worktree で独立した変更が可能か
-- コンフリクトの発生と解決方法
+- Whether independent changes are possible in each worktree
+- How conflicts occur and how to resolve them
 
-## 実験 3: 並行開発のワークフロー
+## Experiment 3: Parallel Development Workflow
 
-### シナリオ
+### Scenario
 
-プロジェクトに新機能を追加しながら、緊急のバグ修正を行う必要がある場合
+When you need to handle an urgent bug fix while adding a new feature to the project.
 
-### 手順
+### Steps
 
-1. **feature-a で新機能の開発を開始**
-   - データ処理モジュールを作成
-   - テストコードを追加
+1. **Start developing the new feature in feature-a**
+   - Create a data processing module
+   - Add test code
 
-2. **緊急バグが報告される**
-   - bugfix-123 worktree に切り替え
-   - バグを修正してテスト
+2. **An urgent bug is reported**
+   - Switch to the bugfix-123 worktree
+   - Fix the bug and test it
 
-3. **バグ修正をメインブランチにマージ**
+3. **Merge the bug fix into the main branch**
    ```bash
    cd worktrees/bugfix-123
    git add .
    git commit -m "Fix critical bug"
    git push origin bugfix-123
-   # PR を作成してマージ
+   # Create a PR and merge it
    ```
 
-4. **feature-a の開発を継続**
-   - メインブランチの変更を取り込む
-   - 開発を完了
+4. **Continue developing feature-a**
+   - Pull in the changes from the main branch
+   - Complete the development
 
-## 実験 4: パフォーマンスとリソース使用
+## Experiment 4: Performance and Resource Usage
 
-### 測定項目
+### Metrics to Measure
 
-- 各 Claude インスタンスのメモリ使用量
-- ファイルシステムのパフォーマンス
-- Git 操作の速度
+- Memory usage of each Claude instance
+- File system performance
+- Speed of Git operations
 
-### 手順
+### Steps
 
-1. **システムモニターを起動**
+1. **Launch a system monitor**
    ```bash
    # macOS
    open -a "Activity Monitor"
@@ -101,45 +103,45 @@
    htop
    ```
 
-2. **複数の Claude インスタンスを起動**
+2. **Start multiple Claude instances**
 
-3. **大きなファイルの編集を同時実行**
+3. **Edit large files simultaneously**
 
-## トラブルシューティング
+## Troubleshooting
 
-### よくある問題
+### Common Issues
 
-1. **worktree が作成できない**
-   - ブランチが既に存在する場合は `-b` オプションを外す
-   - ディレクトリが既に存在する場合は別の名前を使用
+1. **Cannot create a worktree**
+   - If the branch already exists, omit the `-b` option
+   - If the directory already exists, use a different name
 
-2. **Claude Code が起動しない**
-   - 各 worktree ディレクトリに移動してから起動
-   - `claude` コマンドがパスに含まれているか確認
+2. **Claude Code won't start**
+   - Move into each worktree directory before starting it
+   - Check that the `claude` command is on your PATH
 
-3. **変更が他の worktree に影響する**
-   - `git status` で現在の worktree を確認
-   - 正しいディレクトリで作業しているか確認
+3. **Changes affect other worktrees**
+   - Use `git status` to confirm the current worktree
+   - Make sure you are working in the correct directory
 
-## ベストプラクティス
+## Best Practices
 
-1. **わかりやすいディレクトリ名を使用**
-   - `worktrees/feature-<機能名>`
-   - `worktrees/bugfix-<チケット番号>`
+1. **Use descriptive directory names**
+   - `worktrees/feature-<feature-name>`
+   - `worktrees/bugfix-<ticket-number>`
 
-2. **定期的な整理**
+2. **Clean up regularly**
    ```bash
-   # 使用していない worktree を確認
+   # Check which worktrees are in use
    git worktree list
    
-   # 不要な worktree を削除
+   # Remove unneeded worktrees
    git worktree remove <path>
    ```
 
-3. **各 worktree での環境初期化**
-   - 必要な依存関係のインストール
-   - 設定ファイルの確認
+3. **Initialize the environment in each worktree**
+   - Install the required dependencies
+   - Verify configuration files
 
-## まとめ
+## Summary
 
-Git worktree を使った Claude Code の並行稼働により、効率的な開発が可能になります。各実験を通じて、この機能の利点と注意点を理解し、実際の開発に活用してください。
+Running Claude Code in parallel with Git worktrees enables efficient development. Use these experiments to understand the benefits and caveats of this feature, and apply it to your real-world development.

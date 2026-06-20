@@ -1,14 +1,17 @@
 #!/bin/bash
-# Worktree の一覧を見やすく表示するスクリプト
+# Print a readable list of Git worktrees.
 
 set -e
 
-echo "🌳 Git Worktree 一覧"
+echo "🌳 Git Worktree List"
 echo "===================="
 echo ""
 
-# worktree の情報を取得して整形
-git worktree list --porcelain | awk '
+# Resolve the repository root so paths can be shown relative to it.
+REPO_ROOT=$(git rev-parse --show-toplevel)
+
+# Collect worktree information and format it.
+git worktree list --porcelain | awk -v root="$REPO_ROOT" '
 BEGIN {
     count = 0
 }
@@ -33,14 +36,17 @@ END {
     if (count > 0) {
         print_worktree()
     }
-    print "\n合計: " count " worktree(s)"
+    print "\nTotal: " count " worktree(s)"
 }
 
 function print_worktree() {
-    # パスから相対パスを抽出
-    gsub(/.*\/20250604-worktree-test/, ".", path)
-    
-    # ブランチタイプによって絵文字を設定
+    # Show the path relative to the repository root.
+    rel = path
+    if (index(rel, root) == 1) {
+        rel = "." substr(rel, length(root) + 1)
+    }
+
+    # Pick an emoji based on the branch type.
     if (branch ~ /^feature\//) {
         emoji = "🚀"
         type = "Feature"
@@ -57,26 +63,26 @@ function print_worktree() {
         emoji = "📁"
         type = "Other"
     }
-    
+
     printf "%s %-10s %s\n", emoji, type, branch
-    printf "   📍 パス: %s\n", path
-    printf "   🔖 コミット: %s\n", commit
+    printf "   📍 Path:   %s\n", rel
+    printf "   🔖 Commit: %s\n", commit
     print ""
 }
 '
 
-# ディスク使用量を表示
+# Show disk usage.
 echo ""
-echo "💾 ディスク使用量"
+echo "💾 Disk Usage"
 echo "=================="
 if command -v du &> /dev/null; then
-    du -sh worktrees/* 2>/dev/null | awk '{printf "   %s\t%s\n", $1, $2}' || echo "   worktrees ディレクトリが見つかりません"
+    du -sh worktrees/* 2>/dev/null | awk '{printf "   %s\t%s\n", $1, $2}' || echo "   The worktrees directory was not found"
 fi
 
-# 推奨アクション
+# Suggested actions.
 echo ""
-echo "💡 推奨アクション"
+echo "💡 Suggested Actions"
 echo "=================="
-echo "   • 新しい worktree を作成: ./scripts/create-worktree.sh <branch-name> [type]"
-echo "   • worktree を削除: git worktree remove <path>"
-echo "   • 不要な参照をクリーンアップ: git worktree prune"
+echo "   • Create a new worktree: ./scripts/create-worktree.sh <branch-name> [type]"
+echo "   • Remove a worktree:     git worktree remove <path>"
+echo "   • Clean up stale refs:   git worktree prune"
